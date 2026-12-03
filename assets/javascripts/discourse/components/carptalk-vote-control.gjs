@@ -72,10 +72,10 @@ export default class CarptalkVoteControl extends Component {
     {{#if this.state}}
       <span class="carptalk-votes" ...attributes>
         <button type="button" disabled={{this.disabled}} aria-label={{i18n "carptalk_votes.up"}}
-          aria-pressed={{if this.up "true" "false"}} {{on "click" (fn this.choose 1)}}>↑</button>
+          aria-pressed={{if this.up "true" "false"}} {{on "click" (fn this.choose 1)}} {{on "carptalk-vote-activate" (fn this.choose 1)}}>↑</button>
         <span aria-live="polite">{{this.state.score}}</span>
         <button type="button" disabled={{this.disabled}} aria-label={{i18n "carptalk_votes.down"}}
-          aria-pressed={{if this.down "true" "false"}} {{on "click" (fn this.choose -1)}}>↓</button>
+          aria-pressed={{if this.down "true" "false"}} {{on "click" (fn this.choose -1)}} {{on "carptalk-vote-activate" (fn this.choose -1)}}>↓</button>
       </span>
     {{/if}}
   </template>

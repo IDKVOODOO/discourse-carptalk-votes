@@ -21,3 +21,9 @@
   button:disabled { cursor: default; }
 }
 .custom-topic-layout_bottom-bar > .carptalk-votes { order: -1; }
+
+.custom-topic-layout .carptalk-votes {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}

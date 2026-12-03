@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 # name: discourse-carptalk-votes
 # about: Topic votes on Redditish cards and opening posts, with Hot and Most voted ordering.
-# version: 0.1.0
+# version: 0.1.1
 # authors: CarpTalk
 
 enabled_site_setting :carptalk_votes_enabled

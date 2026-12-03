@@ -1,4 +1,4 @@
-# CarpTalk Votes 0.1.0
+# CarpTalk Votes 0.1.1
 
 A Discourse server plugin for self-hosted CarpTalk. One signed-in member can cast one vote on a visible topic they can access. The opening post and Redditish feed card display the same net score. Clicking the selected arrow clears the vote. Guests can read scores. Existing topics start at zero and accept votes immediately.
 
