@@ -1,3 +1,6 @@
+import PostLikedUsersMenu from "discourse/components/post/menu/liked-users-menu";
+import { guidFor } from "@ember/object/internals";
+import { isTesting } from "discourse/lib/environment";
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { action, set } from "@ember/object";
@@ -10,6 +13,34 @@ import { i18n } from "discourse-i18n";
 
 export default class CarptalkVoteControl extends Component {
   @service currentUser;
+  @service menu;
+
+  get countId() {
+    return `carptalk-like-count-${guidFor(this)}`;
+  }
+
+  get countExpanded() {
+    return this.menu.getByIdentifier("post-liked-users-menu")?.id === this.countId;
+  }
+
+  @action
+  showLikers(event) {
+    event.stopPropagation();
+    if (!this.state?.score || !this.state.post_id) {
+      return;
+    }
+    this.menu.show(event.currentTarget, {
+      identifier: "post-liked-users-menu",
+      component: PostLikedUsersMenu,
+      modalForMobile: true,
+      closeOnScroll: !isTesting(),
+      arrow: true,
+      placement: "bottom",
+      offset: 15,
+      data: { post: { id: this.state.post_id, likeCount: this.state.score } },
+    });
+  }
+
   @tracked display;
   @tracked busy = false;
 
@@ -88,7 +119,17 @@ export default class CarptalkVoteControl extends Component {
       <span class="carptalk-votes" ...attributes>
         <button type="button" disabled={{this.disableUp}} aria-label={{i18n "carptalk_votes.up"}}
           aria-pressed={{if this.up "true" "false"}} {{on "click" (fn this.choose 1)}} {{on "carptalk-vote-activate" (fn this.choose 1)}}>↑</button>
-        <span aria-live="polite">{{this.state.score}}</span>
+        <span aria-live="polite">
+          {{#if this.state.score}}
+            <button type="button" class="carptalk-like-count" id={{this.countId}}
+              aria-label={{i18n "post.sr_post_like_count_button" count=this.state.score}}
+              aria-haspopup="dialog" aria-expanded={{if this.countExpanded "true" "false"}}
+              {{on "click" this.showLikers}} {{on "carptalk-vote-activate" this.showLikers}}
+            >{{this.state.score}}</button>
+          {{else}}
+            0
+          {{/if}}
+        </span>
         <button type="button" disabled={{this.disableDown}} aria-label={{i18n "carptalk_votes.down"}}
            {{on "click" (fn this.choose -1)}} {{on "carptalk-vote-activate" (fn this.choose -1)}}>↓</button>
       </span>

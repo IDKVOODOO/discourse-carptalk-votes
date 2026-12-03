@@ -30,3 +30,12 @@
 
 .carptalk-votes button:disabled:not([aria-pressed="true"]) { opacity: 0.45; }
 .post-controls .actions:has(.carptalk-votes) :is(.like, .toggle-like, .post-action-menu__like) { display: none; }
+
+.carptalk-votes .carptalk-like-count {
+  padding: 0;
+  min-width: 1ch;
+  min-height: 0;
+  color: inherit;
+  line-height: inherit;
+}
+.carptalk-votes .carptalk-like-count:hover { text-decoration: underline; }
