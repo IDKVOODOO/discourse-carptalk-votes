@@ -1,5 +1,4 @@
 import PostLikedUsersMenu from "discourse/components/post/menu/liked-users-menu";
-import { guidFor } from "@ember/object/internals";
 import { isTesting } from "discourse/lib/environment";
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
@@ -11,13 +10,13 @@ import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import { i18n } from "discourse-i18n";
 
+let nextCountId = 0;
+
 export default class CarptalkVoteControl extends Component {
   @service currentUser;
   @service menu;
 
-  get countId() {
-    return `carptalk-like-count-${guidFor(this)}`;
-  }
+  countId = `carptalk-like-count-${++nextCountId}`;
 
   get countExpanded() {
     return this.menu.getByIdentifier("post-liked-users-menu")?.id === this.countId;

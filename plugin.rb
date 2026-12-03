@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 # name: discourse-carptalk-votes
 # about: Native opening-post Likes on Redditish cards and nested topics.
-# version: 0.2.1
+# version: 0.2.2
 # authors: CarpTalk
 
 enabled_site_setting :carptalk_votes_enabled

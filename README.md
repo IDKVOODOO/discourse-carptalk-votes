@@ -1,4 +1,4 @@
-# CarpTalk Votes 0.2.1
+# CarpTalk Votes 0.2.2
 Replace the contents of the existing discourse-carptalk-votes plugin repo with this release, including removal of the old refresh_carptalk_vote_heat.rb job. Re-enable native Discourse Likes, then rebuild the existing Discourse container. Keep the existing footer theme component and custom styling.
 
 The pill uses native opening-post Likes. Up adds a Like; down removes the member’s Like under Discourse’s normal undo rules. Own posts cannot be liked. A refused request restores the previous display. Notification preferences and rate limits are native. Most voted sorts by opening-post Likes; Hot uses Discourse’s native calculation. Legacy vote rows are ignored, with no conversion or notification replay.
