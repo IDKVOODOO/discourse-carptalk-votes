@@ -10,27 +10,35 @@ import { i18n } from "discourse-i18n";
 
 export default class CarptalkVoteControl extends Component {
   @service currentUser;
-  @service appEvents;
+  @tracked display;
   @tracked busy = false;
 
   constructor() {
     super(...arguments);
-    this.appEvents.on("carptalk-votes:changed", this, "receive");
+    window.addEventListener("carptalk-votes:changed", this.receive);
   }
 
   willDestroy() {
-    this.appEvents.off("carptalk-votes:changed", this, "receive");
+    window.removeEventListener("carptalk-votes:changed", this.receive);
     super.willDestroy(...arguments);
   }
 
-  receive(id, state) {
+  @action
+  receive({ detail: { id, state } }) {
     if (String(this.args.topicId) === String(id)) {
+      this.display = { id, state };
       set(this.args.record, "carptalk_vote_state", state);
     }
   }
 
   get state() {
-    return this.args.record.carptalk_vote_state;
+    return this.display && String(this.display.id) === String(this.args.topicId)
+      ? this.display.state
+      : this.args.record.carptalk_vote_state;
+  }
+
+  publish(id, state) {
+    window.dispatchEvent(new CustomEvent("carptalk-votes:changed", { detail: { id, state } }));
   }
 
   get up() {
@@ -53,13 +61,17 @@ export default class CarptalkVoteControl extends Component {
     }
     this.busy = true;
     const id = this.args.topicId;
+    const previous = this.state;
+    const value = previous.vote === direction ? 0 : direction;
     try {
+      this.publish(id, { score: previous.score + value - previous.vote, vote: value });
       const result = await ajax(`/carptalk-votes/${id}`, {
         type: "PUT",
-        data: { value: this.state.vote === direction ? 0 : direction },
+        data: { value },
       });
-      this.appEvents.trigger("carptalk-votes:changed", id, result);
+      this.publish(id, result);
     } catch (error) {
+      this.publish(id, previous);
       popupAjaxError(error);
     } finally {
       if (!this.isDestroying && !this.isDestroyed) {
