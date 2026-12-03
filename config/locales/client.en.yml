@@ -1,0 +1,6 @@
+en:
+  js:
+    carptalk_votes:
+      up: "Upvote topic"
+      down: "Downvote topic"
+      most: "Most voted"

@@ -1,0 +1,23 @@
+.carptalk-votes {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  font-variant-numeric: tabular-nums;
+  button {
+    background: transparent;
+    color: var(--primary-medium);
+    border: 0;
+    border-radius: 4px;
+    min-width: 1.8em;
+    min-height: 1.8em;
+    font: inherit;
+    cursor: pointer;
+  }
+  button[aria-pressed="true"] {
+    background: var(--tertiary-low);
+    color: var(--tertiary);
+    font-weight: bold;
+  }
+  button:disabled { cursor: default; }
+}
+.custom-topic-layout_bottom-bar > .carptalk-votes { order: -1; }
