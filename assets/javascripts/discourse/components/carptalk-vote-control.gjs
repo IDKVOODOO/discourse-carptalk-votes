@@ -45,31 +45,34 @@ export default class CarptalkVoteControl extends Component {
     return this.state?.vote === 1;
   }
 
-  get down() {
-    return this.state?.vote === -1;
+  get disableUp() {
+    return this.busy || !this.currentUser || this.state?.own_post || this.up;
   }
 
-  get disabled() {
-    return this.busy || !this.currentUser;
+  get disableDown() {
+    return this.busy || !this.currentUser || !this.up;
   }
 
   @action
   async choose(direction, event) {
     event.stopPropagation();
-    if (this.disabled) {
+    if (direction === 1 ? this.disableUp : this.disableDown) {
       return;
     }
     this.busy = true;
     const id = this.args.topicId;
     const previous = this.state;
-    const value = previous.vote === direction ? 0 : direction;
+    const value = direction === 1 ? 1 : 0;
     try {
-      this.publish(id, { score: previous.score + value - previous.vote, vote: value });
-      const result = await ajax(`/carptalk-votes/${id}`, {
-        type: "PUT",
-        data: { value },
+      this.publish(id, { ...previous, score: previous.score + value - previous.vote, vote: value });
+      const result = await ajax(value ? "/post_actions" : `/post_actions/${previous.post_id}`, {
+        type: value ? "POST" : "DELETE",
+        data: { id: previous.post_id, post_action_type_id: 2 },
       });
-      this.publish(id, result);
+      const post = result?.post ?? result;
+      this.publish(id, post?.carptalk_vote_state ?? {
+        ...previous, score: post?.like_count ?? previous.score + value - previous.vote, vote: value,
+      });
     } catch (error) {
       this.publish(id, previous);
       popupAjaxError(error);
@@ -83,11 +86,11 @@ export default class CarptalkVoteControl extends Component {
   <template>
     {{#if this.state}}
       <span class="carptalk-votes" ...attributes>
-        <button type="button" disabled={{this.disabled}} aria-label={{i18n "carptalk_votes.up"}}
+        <button type="button" disabled={{this.disableUp}} aria-label={{i18n "carptalk_votes.up"}}
           aria-pressed={{if this.up "true" "false"}} {{on "click" (fn this.choose 1)}} {{on "carptalk-vote-activate" (fn this.choose 1)}}>↑</button>
         <span aria-live="polite">{{this.state.score}}</span>
-        <button type="button" disabled={{this.disabled}} aria-label={{i18n "carptalk_votes.down"}}
-          aria-pressed={{if this.down "true" "false"}} {{on "click" (fn this.choose -1)}} {{on "carptalk-vote-activate" (fn this.choose -1)}}>↓</button>
+        <button type="button" disabled={{this.disableDown}} aria-label={{i18n "carptalk_votes.down"}}
+           {{on "click" (fn this.choose -1)}} {{on "carptalk-vote-activate" (fn this.choose -1)}}>↓</button>
       </span>
     {{/if}}
   </template>

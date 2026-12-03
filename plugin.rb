@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 # name: discourse-carptalk-votes
-# about: Topic votes on Redditish cards and opening posts, with Hot and Most voted ordering.
-# version: 0.1.2
+# about: Native opening-post Likes on Redditish cards and nested topics.
+# version: 0.2.0
 # authors: CarpTalk
 
 enabled_site_setting :carptalk_votes_enabled
@@ -9,12 +9,6 @@ register_asset "stylesheets/carptalk-votes.scss"
 
 after_initialize do
   require_relative "lib/carptalk_votes/voting"
-
-  require_relative "app/jobs/scheduled/refresh_carptalk_vote_heat"
-
-  Discourse::Application.routes.append do
-    put "/carptalk-votes/:id" => "carptalk_votes/votes#update", constraints: { id: /\d+/ }
-  end
 
   TopicList.on_preload do |topics, list|
     next unless SiteSetting.carptalk_votes_enabled
@@ -25,22 +19,18 @@ after_initialize do
   add_to_serializer(:topic_list_item, :carptalk_vote_state,
                     include_condition: -> { object.visible && !object.private_message? }) do
     object.instance_variable_get(:@carptalk_vote_state) ||
-      CarptalkVotes.states([object.id], scope.user).fetch(object.id)
+      CarptalkVotes.states([object.id], scope.user)[object.id]
   end
 
   add_to_serializer(:post, :carptalk_vote_state,
                     include_condition: -> { object.post_number == 1 && object.topic&.visible && !object.topic.private_message? }) do
-    CarptalkVotes.states([object.topic_id], scope.user).fetch(object.topic_id)
+    CarptalkVotes.states([object.topic_id], scope.user)[object.topic_id]
   end
 
   register_modifier(:topic_query_create_list_topics) do |topics, options, query|
-    if options[:filter].to_s == "hot"
-      topics.joins("LEFT JOIN carptalk_vote_heat cvh ON cvh.topic_id = topics.id")
-        .reorder(Arel.sql("(topic_hot_scores.score + 0.10 * COALESCE(cvh.heat, 0)) DESC, topics.id DESC"))
-    elsif options[:filter].to_s == "latest" && query.options[:order] == "carptalk_votes"
-      totals = CarptalkVotes::Vote.select("topic_id, SUM(value) AS score").group(:topic_id)
-      topics.joins("LEFT JOIN (#{totals.to_sql}) cv ON cv.topic_id = topics.id")
-        .reorder(Arel.sql("COALESCE(cv.score, 0) DESC, topics.id DESC"))
+    if options[:filter].to_s == "latest" && query.options[:order] == "carptalk_votes"
+      topics.joins("LEFT JOIN posts cv_op ON cv_op.topic_id = topics.id AND cv_op.post_number = 1 AND cv_op.deleted_at IS NULL")
+        .reorder(Arel.sql("COALESCE(cv_op.like_count, 0) DESC, topics.id DESC"))
     else
       topics
     end

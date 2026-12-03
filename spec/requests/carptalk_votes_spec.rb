@@ -1,42 +1,19 @@
 # frozen_string_literal: true
 
-RSpec.describe "CarpTalk topic votes" do
+RSpec.describe "CarpTalk native Likes" do
   fab!(:member, :user)
-  fab!(:topic)
+  fab!(:opening_post, :post)
 
-  before { SiteSetting.carptalk_votes_enabled = true }
-
-  def vote(value)
-    put "/carptalk-votes/#{topic.id}.json", params: { value: value }
-  end
-
-  it "sets, retries, switches and clears one vote without bumping the topic" do
+  it "reads a native Like and clears it when Discourse removes it" do
+    SiteSetting.carptalk_votes_enabled = true
     sign_in(member)
-    bumped = topic.bumped_at
-    [1, 1, -1, 0, 0].each do |direction|
-      vote(direction)
-      expect(response).to have_http_status(:ok)
-      expect(response.parsed_body).to include("vote" => direction, "score" => direction)
-    end
-    expect(topic.reload.bumped_at).to eq(bumped)
-    expect(CarptalkVotes::Vote.where(topic_id: topic.id)).to be_empty
-  end
-
-  it "requires a signed-in voter" do
-    vote(1)
-    expect(response.status).to be_in([403, 401])
-  end
-
-  it "rejects an invalid direction" do
-    sign_in(member)
-    vote(2)
-    expect(response.status).to eq(400)
-  end
-
-  it "does not accept votes on private messages" do
-    pm = Fabricate(:private_message_topic, user: member)
-    sign_in(member)
-    put "/carptalk-votes/#{pm.id}.json", params: { value: 1 }
-    expect(response.status).to be_in([403, 404])
+    params = { id: opening_post.id, post_action_type_id: PostActionType.types[:like] }
+    post "/post_actions.json", params: params
+    expect(response.status).to eq(200)
+    state = -> { CarptalkVotes.states([opening_post.topic_id], member).fetch(opening_post.topic_id) }
+    expect(state.call).to include(score: 1, vote: 1)
+    delete "/post_actions/#{opening_post.id}.json", params: params
+    expect(response.status).to eq(200)
+    expect(state.call).to include(score: 0, vote: 0)
   end
 end

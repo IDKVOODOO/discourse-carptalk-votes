@@ -1,6 +1,6 @@
 en:
   js:
     carptalk_votes:
-      up: "Upvote topic"
-      down: "Downvote topic"
+      up: "Like this post"
+      down: "Remove your Like"
       most: "Most voted"
